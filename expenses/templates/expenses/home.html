@@ -1,0 +1,142 @@
+{% extends 'expenses/base.html' %}
+
+{% block content %}
+
+<h1>Expense Dashboard</h1>
+
+<div class="card p-4 mt-3">
+
+    <h3>Total Expense</h3>
+
+    <h1>
+        ₹{{ total_expense }}
+    </h1>
+
+</div>
+<div class="row mt-4">
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Food</h5>
+            <h3>₹{{ food_total }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Travel</h5>
+            <h3>₹{{ travel_total }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Entertainment</h5>
+            <h3>₹{{ entertainment_total }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Bills</h5>
+            <h3>₹{{ bill_total }}</h3>
+        </div>
+    </div>
+
+</div>
+<br>
+
+<a href="{% url 'add_expense' %}"
+   class="btn btn-primary">
+
+   Add Expense
+
+</a>
+
+<a href="{% url 'expense_list' %}"
+   class="btn btn-success">
+
+   View Expenses
+
+</a>
+<form action="{% url 'logout' %}" method="post" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">
+        Logout
+    </button>
+
+</form>
+<div class="row mt-5">
+
+    <div class="col-md-6">
+        <canvas id="categoryChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <canvas id="monthlyChart"></canvas>
+    </div>
+
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // -------- PIE CHART --------
+    const ctx = document.getElementById("categoryChart");
+
+    new Chart(ctx, {
+        type: "pie",
+        data: {
+            labels: ["Food", "Travel", "Entertainment", "Bill"],
+            datasets: [{
+                data: [
+                    Number("{{ food_total }}"),
+                    Number("{{ travel_total }}"),
+                    Number("{{ entertainment_total }}"),
+                    Number("{{ bill_total }}")
+                ],
+                backgroundColor: [
+                    "#4CAF50",
+                    "#2196F3",
+                    "#FFC107",
+                    "#F44336"
+                ]
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+
+
+    // -------- MONTHLY BAR CHART --------
+    const monthCtx = document.getElementById("monthlyChart");
+
+    new Chart(monthCtx, {
+        type: "bar",
+        data: {
+            labels: {{ month_labels|safe }},
+            datasets: [{
+                label: "Monthly Expenses",
+                data: {{ month_data|safe }},
+                backgroundColor: "#2196F3"
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: "Monthly Expenses"
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+});
+</script>
+{% endblock %}
